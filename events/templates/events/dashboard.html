@@ -1,0 +1,98 @@
+{% extends 'events/base.html' %}
+{% block content %}
+
+<h1 class="text-3xl font-bold text-blue-800 mb-6"> Organizer Dashboard</h1>
+
+
+<h1 class="text-4xl text-blue-500 font-bold">Date</h1>
+
+<!--  Date Filter Form -->
+<form method="get" action="{% url 'event_filter_by_date' %}" class="mb-4 flex gap-2">
+  <input type="date" name="start" class="border px-2 py-1 rounded" required>
+  <input type="date" name="end" class="border px-2 py-1 rounded" required>
+  <button type="submit" class="bg-blue-500 text-white px-3 py-1 rounded">Filter by Date</button>
+</form>
+
+
+<!--  Stats Grid with Links -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center mb-6">
+  <a href="{% url 'event_list' %}" class="bg-blue-100 hover:bg-blue-200 p-4 rounded shadow transition">
+    <div class="text-xl font-bold">{{ total_participants }}</div>
+    <div class="text-gray-700">Participants</div>
+  </a>
+  <a href="{% url 'event_list' %}" class="bg-green-100 hover:bg-green-200 p-4 rounded shadow transition">
+    <div class="text-xl font-bold">{{ total_events }}</div>
+    <div class="text-gray-700">Total Events</div>
+  </a>
+  <a href="{% url 'event_filter_by_date' %}?start={{ today }}&end=2100-01-01" class="bg-yellow-100 hover:bg-yellow-200 p-4 rounded shadow transition">
+    <div class="text-xl font-bold">{{ upcoming_events }}</div>
+    <div class="text-gray-700">Upcoming Events</div>
+  </a>
+  <a href="{% url 'event_filter_by_date' %}?start=2000-01-01&end={{ today|date:'Y-m-d' }}" class="bg-red-100 hover:bg-red-200 p-4 rounded shadow transition">
+    <div class="text-xl font-bold">{{ past_events }}</div>
+    <div class="text-gray-700">Past Events</div>
+  </a>
+</div>
+
+<!--  Today's Events Grid -->
+<h2 class="text-2xl font-bold mt-8 mb-4 text-blue-800 text-center">📅 Today’s Events</h2>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+  {% for event in events_today %}
+    <div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition">
+     
+
+  {% empty %}
+    <p class="text-gray-500 col-span-full text-center">No events today.</p>
+  {% endfor %}
+</div>
+
+
+
+
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

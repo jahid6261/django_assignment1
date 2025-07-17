@@ -1,0 +1,39 @@
+{% extends 'events/base.html' %}
+
+{% block content %}
+
+
+<h1 class="text-2xl font-bold mb-4">Events</h1>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
+  {% for event in events %}
+    <div class="bg-white p-4 rounded shadow hover:shadow-lg transition">
+      <h2 class="text-lg font-semibold text-blue-600">{{ event.name }}</h2>
+      <p class="text-sm text-gray-600">{{ event.category.name }}</p>
+      <p class="text-sm">{{ event.date }} at {{ event.time }}</p>
+      <p class="text-sm"> {{ event.location }}</p>
+    </div>
+  {% empty %}
+    <div class="col-span-full text-center text-gray-500">
+      No events found.
+    </div>
+  {% endfor %}
+</div>
+
+
+
+
+
+<!--  Search Form  -->
+<div class="flex justify-center my-8">
+  <form method="get" action="{% url 'event_list' %}" class="flex flex-col sm:flex-row items-center gap-3 w-full max-w-2xl">
+    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search by name or location"
+           class="border border-gray-300 rounded px-4 py-2 w-full sm:flex-1 shadow-sm focus:ring-2 focus:ring-blue-300">
+    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
+      Search
+    </button>
+  </form>
+</div>
+
+
+{% endblock %}

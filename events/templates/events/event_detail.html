@@ -1,0 +1,12 @@
+<h1 class="text-2xl font-bold">{{ event.name }}</h1>
+<p>{{ event.description }}</p>
+<p class="text-gray-600">Category: {{ event.category.name }}</p>
+
+<h2 class="mt-4 font-semibold">Participants:</h2>
+<ul>
+  {% for p in event.participants.all %}
+    <li>{{ p.name }} ({{ p.email }})</li>
+  {% empty %}
+    <li>No participants yet.</li>
+  {% endfor %}
+</ul>
