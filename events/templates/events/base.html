@@ -11,17 +11,39 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100 text-gray-800">
+<!-- Navbar -->
+<nav class="bg-blue-600 text-white p-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold">Event Manager</h1>
 
-    <!-- Navbar -->
-    <nav class="bg-blue-600 text-white p-4 flex justify-between">
-        <h1 class="text-xl font-bold">Event Manager</h1>
-        <div class="flex gap-4">
-            <a href="{% url 'event_list' %}">Events</a>
-            <a href="{% url 'category_list' %}">Categories</a>
-            <a href="{% url 'participant_list' %}">Participants</a>
-            <a href="{% url 'dashboard' %}">Dashboard</a>
-        </div>
-    </nav>
+    <div class="flex gap-4 items-center">
+        <a href="{% url 'event_list' %}">Events</a>
+        <a href="{% url 'category_list' %}">Categories</a>
+        <a href="{% url 'participant_list' %}">Participants</a>
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+    </div>
+
+    <div class="ml-4">
+        {% if user.is_authenticated %}
+            <div class="flex items-center gap-3">
+                <span class="text-sm">Hi, {{ user.username }}</span>
+                <a href="{% url 'participant_dashboard' %}" class="bg-white text-blue-600 px-3 py-1 rounded">Dashboard</a>
+                <a href="{% url 'logout' %}" class="bg-red-500 px-3 py-1 rounded">Logout</a>
+            </div>
+        {% else %}
+            <form method="post" action="{% url 'login' %}" class="flex gap-2 items-center">
+                {% csrf_token %}
+                <input type="text" name="username" placeholder="Username" class="px-2 py-1 rounded text-black" required>
+                <input type="password" name="password" placeholder="Password" class="px-2 py-1 rounded text-black" required>
+                <button type="submit" class="bg-green-500 px-3 py-1 rounded">Login</button>
+            </form>
+        {% endif %}
+    </div>
+</nav>
+
+
+
+
+
 
 
     <!--  Hero Section -->

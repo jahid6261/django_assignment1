@@ -5,8 +5,8 @@ from .forms import CategoryForm
 from django.db.models import Prefetch, Count
 from django.utils import timezone
 from datetime import datetime
-
-
+from django.contrib.auth.decorators import login_required
+from .models import Event
 
 def category_list(request):
     categories = Category.objects.all()
@@ -62,6 +62,7 @@ def event_detail(request, id):
 
 
 
+
 def dashboard_view(request):
     total_participants = Participant.objects.count()
     total_events = Event.objects.count()
@@ -110,3 +111,15 @@ def participant_list(request):
 def home_view(request):
     events = Event.objects.annotate(num_participants=Count('participant'))
     return render(request, 'events/home.html', {'events': events})
+
+@login_required
+def rsvp_event(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+    user = request.user
+
+
+    if user not in event.rsvped_users.all():
+        event.rsvped_users.add(user)
+        event.save()
+
+    return redirect('participant_dashboard') 

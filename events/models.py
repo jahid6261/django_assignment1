@@ -1,13 +1,12 @@
 from django.db import models
+from django.contrib.auth.models import User
 
-# Create your models here.
 class Category(models.Model):
     name = models.CharField(max_length=100)
-    description = models.TextField()
+    description = models.TextField(blank=True)
 
     def __str__(self):
-        return self.name 
-
+        return self.name
 
 
 class Event(models.Model):
@@ -17,10 +16,11 @@ class Event(models.Model):
     time = models.TimeField()
     location = models.CharField(max_length=255)
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
+    image = models.ImageField(upload_to='event_images/', default='default_event.jpg')
+    participants = models.ManyToManyField(User, related_name='rsvped_events', blank=True)  # RSVP relationship
 
     def __str__(self):
         return self.name
-
 
 
 class Participant(models.Model):

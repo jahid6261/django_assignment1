@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Event System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 text-gray-800">
+    <!-- Navbar -->
+    <nav class="bg-blue-600 text-white p-4 flex justify-between">
+        <h1 class="text-xl font-bold">Event Manager</h1>
+        <div class="flex gap-4">
+            <a href="{% url 'event_list' %}">Events</a>
+            <a href="{% url 'category_list' %}">Categories</a>
+            <a href="{% url 'participant_list' %}">Participants</a>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="p-6">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
