@@ -1,67 +1,59 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Category ,Event,Participant
-from .forms import CategoryForm
-from django.db.models import Prefetch, Count
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
+from django.urls import reverse_lazy
+from django.db.models import Prefetch, Count, Q
 from django.utils import timezone
 from datetime import datetime
 from django.contrib.auth.decorators import login_required
-from .models import Event
+from django.contrib.auth.mixins import LoginRequiredMixin
 
-def category_list(request):
-    categories = Category.objects.all()
-    return render(request, 'events/category_list.html', {'categories': categories})
+from .models import Category, Event, Participant
+from .forms import CategoryForm
 
-def category_create(request):
-    if request.method == 'POST':
-        form = CategoryForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('category_list')
-    else:
-        form = CategoryForm()
-    return render(request, 'events/category_form.html', {'form': form})
+# Converted to CBV: Category List
+class CategoryListView(ListView):
+    model = Category
+    template_name = 'events/category_list.html'
+    context_object_name = 'categories'
 
-def category_update(request, id):
-    category = get_object_or_404(Category, id=id)
-    form = CategoryForm(request.POST or None, instance=category)
-    if form.is_valid():
-        form.save()
-        return redirect('category_list')
-    return render(request, 'events/category_form.html', {'form': form})
+# Converted to CBV: Category Create
+class CategoryCreateView(CreateView):
+    model = Category
+    form_class = CategoryForm
+    template_name = 'events/category_form.html'
+    success_url = reverse_lazy('category_list')
 
-def category_delete(request, id):
-    category = get_object_or_404(Category, id=id)
-    category.delete()
-    return redirect('category_list')
+# Converted to CBV: Category Update
+class CategoryUpdateView(UpdateView):
+    model = Category
+    form_class = CategoryForm
+    template_name = 'events/category_form.html'
+    success_url = reverse_lazy('category_list')
 
+# Converted to CBV: Category Delete
+class CategoryDeleteView(DeleteView):
+    model = Category
+    template_name = 'events/category_confirm_delete.html'  # Create this template
+    success_url = reverse_lazy('category_list')
 
+# Converted to CBV: Event List with search
+class EventListView(ListView):
+    model = Event
+    template_name = 'events/event_list.html'
+    context_object_name = 'events'
 
+    def get_queryset(self):
+        query = self.request.GET.get('q')
+        qs = Event.objects.select_related('category')
+        if query:
+            qs = qs.filter(Q(name__icontains=query) | Q(location__icontains=query))
+        return qs
 
-
-
-def event_list(request):
-    query = request.GET.get('q')
-    events = Event.objects.select_related('category')
-
-    if query:
-        events = events.filter(name__icontains=query) | events.filter(location__icontains=query)
-
-    return render(request, 'events/event_list.html', {'events': events})
-
-
-
-
-
-
+# Remaining Function-Based Views
 
 def event_detail(request, id):
     event = Event.objects.prefetch_related('participants').get(id=id)
     return render(request, 'events/event_detail.html', {'event': event})
-
-
-
-
 
 def dashboard_view(request):
     total_participants = Participant.objects.count()
@@ -80,8 +72,6 @@ def dashboard_view(request):
         'events_today': events_today
     })
 
-
-
 def event_filter_by_category(request, category_id):
     events = Event.objects.filter(category_id=category_id)
     return render(request, 'events/event_list.html', {'events': events})
@@ -98,15 +88,13 @@ def event_filter_by_date(request):
             end_date = datetime.strptime(end, '%Y-%m-%d').date()
             events = events.filter(date__range=(start_date, end_date))
         except:
-            pass  
+            pass
 
     return render(request, 'events/event_list.html', {'events': events})
-
 
 def participant_list(request):
     participants = Participant.objects.all()
     return render(request, 'events/participant_list.html', {'participants': participants})
-
 
 def home_view(request):
     events = Event.objects.annotate(num_participants=Count('participant'))
@@ -117,9 +105,8 @@ def rsvp_event(request, event_id):
     event = get_object_or_404(Event, id=event_id)
     user = request.user
 
-
     if user not in event.rsvped_users.all():
         event.rsvped_users.add(user)
         event.save()
 
-    return redirect('participant_dashboard') 
+    return redirect('participant_dashboard')

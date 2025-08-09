@@ -7,9 +7,18 @@ from django.contrib import messages
 from django.http import HttpResponseForbidden
 from django.utils.http import urlsafe_base64_decode
 from django.contrib.auth.tokens import default_token_generator
-from .forms import CustomUserCreationForm
+from .forms import  ProfileUpdateForm, CustomPasswordChangeForm ,CustomUserCreationForm
 from events.models import Event
 from events.forms import EventForm, CategoryForm
+from django.contrib.auth.views import PasswordChangeView, PasswordResetView, PasswordResetDoneView, PasswordResetConfirmView, PasswordResetCompleteView
+from django.urls import reverse_lazy
+from django.contrib.auth import update_session_auth_hash
+
+
+
+
+
+
 
 
 
@@ -96,6 +105,7 @@ def group_required(group_name):
             return HttpResponseForbidden("You are not authorized to access this page.")
         return _wrapped_view
     return decorator
+
 
 
 
@@ -216,3 +226,45 @@ def dashboard_redirect(request):
         return redirect('organizer_dashboard')
     else:
         return redirect('participant_dashboard')
+    
+
+
+@login_required
+def profile_view(request):
+    return render(request, 'users/profile.html')
+
+@login_required
+def edit_profile(request):
+    if request.method == 'POST':
+        form = ProfileUpdateForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Profile updated successfully.")
+            return redirect('profile')
+    else:
+        form = ProfileUpdateForm(instance=request.user)
+    return render(request, 'users/edit_profile.html', {'form': form})
+
+@login_required
+def change_password(request):
+    if request.method == 'POST':
+        form = CustomPasswordChangeForm(user=request.user, data=request.POST)
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)
+            messages.success(request, "Password changed successfully.")
+            return redirect('profile')
+    else:
+        form = CustomPasswordChangeForm(user=request.user)
+    return render(request, 'users/change_password.html', {'form': form})
+
+# Password Reset Views (Django built-in)
+class CustomPasswordResetView(PasswordResetView):
+    template_name = 'users/password_reset.html'
+    email_template_name = 'users/password_reset_email.html'
+    subject_template_name = 'users/password_reset_subject.txt'
+    success_url = reverse_lazy('password_reset_done')
+
+class CustomPasswordResetConfirmView(PasswordResetConfirmView):
+    template_name = 'users/password_reset_confirm.html'
+    success_url = reverse_lazy('password_reset_complete')
